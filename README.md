@@ -24,6 +24,4 @@ Set these values in the backend service:
 
 Set `VITE_API_URL` in the frontend service to the deployed backend origin. Vite embeds this value at build time, so redeploy the static site after changing it.
 
-In the Render Static Site's **Redirects/Rewrites** settings, add a rewrite rule from `/*` to `/index.html`. This lets React load direct visits and refreshes on `/files/:code`.
-
-A shared link flows like this: the browser opens `https://your-backend.onrender.com/s/:code`; Express looks up the code and redirects to `https://your-frontend.onrender.com/files/:code`; React loads the paste page and requests `/api/public/:code` from the backend.
+A shared link flows like this: the browser opens `https://your-backend.onrender.com/s/:code`; Express looks up the code and redirects to `https://your-frontend.onrender.com/#/files/:code`; React reads the code from the URL hash, loads the paste page, and requests `/api/public/:code` from the backend. The hash route works on Render Static Sites without a rewrite rule because the server only receives a request for `/`.

@@ -7,7 +7,10 @@ import ContentList from './components/ContentList.jsx';
 import PasteView from './components/PasteView.jsx';
 
 export default function App() {
-  const match = window.location.pathname.match(/^\/files\/([^/]+)\/?$/);
+  const routePath = window.location.hash.startsWith('#/')
+    ? window.location.hash.slice(1)
+    : window.location.pathname;
+  const match = routePath.match(/^\/files\/([^/]+)\/?$/);
   if (match) return <PasteView code={match[1]} />;
   return <Dashboard />;
 }

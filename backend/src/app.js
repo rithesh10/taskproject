@@ -38,7 +38,7 @@ app.get('/s/:code', async (request, response) => {
     console.error(error.message);
     return response.status(503).json({ error: 'Sharing is temporarily unavailable.' });
   }
-  const redirectUrl = new URL(`/files/${encodeURIComponent(request.params.code)}`, frontendOrigin);
+  const redirectUrl = new URL(`/#/files/${encodeURIComponent(request.params.code)}`, frontendOrigin);
   return response.redirect(302, redirectUrl.toString());
 });
 app.use((_request, response) => response.status(404).json({ error: 'Not found.' }));
