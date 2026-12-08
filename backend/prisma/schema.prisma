@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  name         String?
+  passwordHash String?
+  createdAt    DateTime   @default(now())
+  contents     Contents[]
+}
+
+model Contents {
+  id        Int       @id @default(autoincrement())
+  slug      String    @unique @default(cuid())
+  userId    Int?
+  title     String    @default("Untitled paste")
+  text      String
+  sharable  Boolean   @default(false)
+  expiresAt DateTime?
+  viewLimit Int?
+  viewCount Int       @default(0)
+  createdAt DateTime  @default(now())
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shortUrl  UrlShortner?
+}
+
+model UrlShortner {
+  id        Int       @id @default(autoincrement())
+  code      String    @unique @default(cuid())
+  url       String
+  contentId Int?      @unique
+  content   Contents? @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  expiresAt DateTime?
+  viewLimit Int?
+  viewCount Int       @default(0)
+}
+
