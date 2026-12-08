@@ -12,7 +12,7 @@ A small paste sharing app with a React frontend and an Express API backed by Pos
 
 ## Render deployment
 
-Deploy the folders as separate services: `frontend` as a Render Static Site and `backend` as a Render Web Service. The backend serves only API routes and short-link redirects; it does not read or serve the frontend build directory.
+Deploy the folders as separate services: `frontend` as a Render Static Site and `backend` as a Render Web Service. The backend serves only API routes and short-link redirects; it does not read or serve the frontend build directory. Set the backend Pre-Deploy Command to `npx prisma migrate deploy` so schema changes are applied before startup.
 
 Set these values in the backend service:
 

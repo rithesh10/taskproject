@@ -41,7 +41,6 @@ model Contents {
 model UrlShortner {
   id        Int       @id @default(autoincrement())
   code      String    @unique @default(cuid())
-  url       String
   contentId Int?      @unique
   content   Contents? @relation(fields: [contentId], references: [id], onDelete: Cascade)
   createdAt DateTime  @default(now())

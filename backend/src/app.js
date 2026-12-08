@@ -26,9 +26,9 @@ app.use('/api/public', publicRoutes);
 app.get('/s/:code', async (request, response) => {
   const link = await prisma.urlShortner.findUnique({
     where: { code: request.params.code },
-    select: { url: true },
+    select: { code: true },
   });
-  if (!link?.url) {
+  if (!link) {
     return response.status(404).json({ error: 'This short link does not exist.' });
   }
   let frontendOrigin;
@@ -39,9 +39,6 @@ app.get('/s/:code', async (request, response) => {
     return response.status(503).json({ error: 'Sharing is temporarily unavailable.' });
   }
   const redirectUrl = new URL(`/files/${encodeURIComponent(request.params.code)}`, frontendOrigin);
-  if (link.url !== redirectUrl.toString()) {
-    await prisma.urlShortner.update({ where: { code: request.params.code }, data: { url: redirectUrl.toString() } });
-  }
   return response.redirect(302, redirectUrl.toString());
 });
 app.use((_request, response) => response.status(404).json({ error: 'Not found.' }));
