@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { randomBytes } from 'node:crypto';
 import prisma from '../db/prisma.js';
 import { requireAuth } from '../middleware/require-auth.js';
+import { getPublicFrontendOrigin } from '../config/public-urls.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -36,7 +37,7 @@ function getData(body) {
 const contentSelect = {
   id: true, slug: true, title: true, text: true, sharable: true,
   expiresAt: true, viewLimit: true, viewCount: true, createdAt: true,
-  shortUrl: { select: { code: true } },
+  shareLink: { select: { code: true } },
 };
 
 router.get('/', async (request, response) => {
@@ -92,16 +93,24 @@ router.post('/:id/share-link', async (request, response) => {
   if (!content) return response.status(404).json({ error: 'Content not found.' });
   if (!content.sharable) return response.status(400).json({ error: 'Turn sharing on before creating a link.' });
 
-  let link = await prisma.urlShortner.findUnique({ where: { contentId: content.id } });
+  let frontendOrigin;
+  try {
+    frontendOrigin = getPublicFrontendOrigin();
+  } catch (error) {
+    console.error(error.message);
+    return response.status(503).json({ error: 'Sharing is temporarily unavailable.' });
+  }
+
+  let link = await prisma.shareLink.findUnique({ where: { contentId: content.id } });
   if (!link) {
-    link = await prisma.urlShortner.create({
+    link = await prisma.shareLink.create({
       data: { contentId: content.id, code: randomBytes(9).toString('base64url') },
       select: { code: true },
     });
   }
 
-  const shortLinkOrigin = process.env.BACKEND_PUBLIC_ORIGIN || `${request.protocol}://${request.get('host')}`;
-  return response.json({ shortUrl: `${shortLinkOrigin}/s/${link.code}` });
+  const shareUrl = new URL(`/#/files/${encodeURIComponent(link.code)}`, frontendOrigin).toString();
+  return response.json({ shareUrl });
 });
 
 export default router;

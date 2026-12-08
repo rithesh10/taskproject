@@ -35,17 +35,14 @@ model Contents {
   viewCount Int       @default(0)
   createdAt DateTime  @default(now())
   user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  shortUrl  UrlShortner?
+  shareLink ShareLink?
 }
 
-model UrlShortner {
+model ShareLink {
   id        Int       @id @default(autoincrement())
   code      String    @unique @default(cuid())
   contentId Int?      @unique
   content   Contents? @relation(fields: [contentId], references: [id], onDelete: Cascade)
   createdAt DateTime  @default(now())
-  expiresAt DateTime?
-  viewLimit Int?
-  viewCount Int       @default(0)
 }
 

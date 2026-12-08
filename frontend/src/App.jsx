@@ -66,7 +66,7 @@ function Dashboard() {
     setShareUrl('');
     try {
       const result = await api.post(`/api/contents/${content.id}/share-link`);
-      setShareUrl(result.shortUrl);
+      setShareUrl(result.shareUrl);
     } catch (issue) { setError(issue.message); }
   }
 
@@ -130,7 +130,7 @@ function Dashboard() {
 
     {shareUrl && <div className="mt-5 rounded-lg border border-stone-200 bg-white p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm font-medium">Short link</span>
+        <span className="text-sm font-medium">Share link</span>
         <input readOnly value={shareUrl} onFocus={(event) => event.target.select()} className="min-w-0 flex-1 rounded border border-stone-200 bg-stone-50 px-2.5 py-2 text-sm" />
         <button onClick={async () => { await navigator.clipboard.writeText(shareUrl); setNotice('Link copied.'); }} className="text-sm font-medium hover:underline">Copy</button>
         <button onClick={() => setShareUrl('')} aria-label="Close link" className="px-1 text-lg text-stone-400 hover:text-stone-900">×</button>

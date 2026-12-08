@@ -1,10 +1,8 @@
 import express from 'express';
 import cors from 'cors';
-import prisma from './db/prisma.js';
 import authRoutes from './routes/auth.js';
 import contentRoutes from './routes/contents.js';
 import publicRoutes from './routes/public.js';
-import { getPublicFrontendOrigin } from './config/public-urls.js';
 
 const app = express();
 const allowedFrontendOrigins = (process.env.FRONTEND_ORIGINS || process.env.FRONTEND_ORIGIN || 'http://localhost:5173')
@@ -23,24 +21,6 @@ app.get('/api/health', (_request, response) => response.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/contents', contentRoutes);
 app.use('/api/public', publicRoutes);
-app.get('/s/:code', async (request, response) => {
-  const link = await prisma.urlShortner.findUnique({
-    where: { code: request.params.code },
-    select: { code: true },
-  });
-  if (!link) {
-    return response.status(404).json({ error: 'This short link does not exist.' });
-  }
-  let frontendOrigin;
-  try {
-    frontendOrigin = getPublicFrontendOrigin();
-  } catch (error) {
-    console.error(error.message);
-    return response.status(503).json({ error: 'Sharing is temporarily unavailable.' });
-  }
-  const redirectUrl = new URL(`/#/files/${encodeURIComponent(request.params.code)}`, frontendOrigin);
-  return response.redirect(302, redirectUrl.toString());
-});
 app.use((_request, response) => response.status(404).json({ error: 'Not found.' }));
 app.use((error, _request, response, _next) => {
   console.error('Request failed:', error);

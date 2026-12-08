@@ -6,13 +6,13 @@ A small paste sharing app with a React frontend and an Express API backed by Pos
 
 1. Install dependencies in both `frontend` and `backend`.
 2. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` and `JWT_SECRET`.
-3. In `backend/.env`, keep `FRONTEND_ORIGIN=http://localhost:5173`, `PUBLIC_FRONTEND_ORIGIN=http://localhost:5173`, and `BACKEND_PUBLIC_ORIGIN=http://localhost:3000`.
+3. In `backend/.env`, keep `FRONTEND_ORIGIN=http://localhost:5173` and `PUBLIC_FRONTEND_ORIGIN=http://localhost:5173`.
 4. Run Prisma migrations from `backend` with `npx prisma migrate dev`.
 5. Start the API from `backend` with `npm run dev`, and the frontend from `frontend` with `npm run dev`.
 
 ## Render deployment
 
-Deploy the folders as separate services: `frontend` as a Render Static Site and `backend` as a Render Web Service. The backend serves only API routes and short-link redirects; it does not read or serve the frontend build directory. Set the backend Pre-Deploy Command to `npx prisma migrate deploy` so schema changes are applied before startup.
+Deploy the folders as separate services: `frontend` as a Render Static Site and `backend` as a Render Web Service. The backend serves only API routes; it does not read or serve the frontend build directory. Set the backend Pre-Deploy Command to `npx prisma migrate deploy` so schema changes are applied before startup.
 
 Set these values in the backend service:
 
@@ -20,8 +20,6 @@ Set these values in the backend service:
 - `JWT_SECRET`: a long random secret.
 - `FRONTEND_ORIGIN`: the exact deployed frontend origin, such as `https://your-frontend.onrender.com`.
 - `PUBLIC_FRONTEND_ORIGIN`: that same frontend origin. Shared paste pages are built under this origin.
-- `BACKEND_PUBLIC_ORIGIN`: the deployed backend origin, such as `https://your-backend.onrender.com`. Generated short links use this origin.
-
 Set `VITE_API_URL` in the frontend service to the deployed backend origin. Vite embeds this value at build time, so redeploy the static site after changing it.
 
-A shared link flows like this: the browser opens `https://your-backend.onrender.com/s/:code`; Express looks up the code and redirects to `https://your-frontend.onrender.com/#/files/:code`; React reads the code from the URL hash, loads the paste page, and requests `/api/public/:code` from the backend. The hash route works on Render Static Sites without a rewrite rule because the server only receives a request for `/`.
+A share link is generated directly as `https://your-frontend.onrender.com/#/files/:code`. React reads the code from the URL hash and requests `/api/public/:code` from the backend, which looks up the share link and returns the paste or its unavailable/expired response. There is no backend redirect URL or URL shortener. The hash route works on Render Static Sites without a rewrite rule because the server only receives a request for `/`.

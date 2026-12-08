@@ -4,7 +4,7 @@ import prisma from '../db/prisma.js';
 const router = Router();
 
 router.get('/:code', async (request, response) => {
-  const link = await prisma.urlShortner.findUnique({
+  const link = await prisma.shareLink.findUnique({
     where: { code: request.params.code },
     include: { content: true },
   });

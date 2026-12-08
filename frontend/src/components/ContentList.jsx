@@ -23,7 +23,7 @@ export default function ContentList({ contents, onEdit, onDelete, onShare }) {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-4 text-sm">
-          {content.sharable && <button onClick={() => onShare(content)} className="font-medium text-stone-700 hover:text-black">Short link</button>}
+          {content.sharable && <button onClick={() => onShare(content)} className="font-medium text-stone-700 hover:text-black">Share link</button>}
           <button onClick={() => onEdit(content)} className="text-stone-500 hover:text-black">Edit</button>
           <button onClick={() => onDelete(content)} className="text-stone-500 hover:text-red-700">Delete</button>
         </div>
