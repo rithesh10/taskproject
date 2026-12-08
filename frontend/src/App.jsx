@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { api } from './api.js';
+import { api, auth } from './api.js';
 import AccountDialog from './components/AccountDialog.jsx';
 import AuthForm from './components/AuthForm.jsx';
 import ContentEditor from './components/ContentEditor.jsx';
@@ -32,7 +32,7 @@ function Dashboard() {
   useEffect(() => {
     api.get('/api/auth/me')
       .then(({ user: sessionUser }) => setUser(sessionUser))
-      .catch(() => {})
+      .catch(() => { auth.clearToken(); })
       .finally(() => setCheckingSession(false));
   }, []);
 
@@ -87,7 +87,7 @@ function Dashboard() {
   }
 
   async function logOut() {
-    await api.post('/api/auth/logout');
+    auth.clearToken();
     setUser(null);
     setContents([]);
     setNotice('');
@@ -95,6 +95,7 @@ function Dashboard() {
 
   async function removeAccount(password) {
     await api.delete('/api/auth/account', { password });
+    auth.clearToken();
     setUser(null);
     setContents([]);
     setDeleteAccount(false);

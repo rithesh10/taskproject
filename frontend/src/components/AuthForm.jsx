@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { api } from '../api.js';
+import { api, auth } from '../api.js';
 
 export default function AuthForm({ onAuthenticated }) {
   const [mode, setMode] = useState('login');
@@ -15,9 +15,10 @@ export default function AuthForm({ onAuthenticated }) {
     setBusy(true);
     setError('');
     try {
-      const { user } = await api.post(`/api/auth/${registering ? 'register' : 'login'}`, {
+      const { user, token } = await api.post(`/api/auth/${registering ? 'register' : 'login'}`, {
         ...(registering ? { name } : {}), email, password,
       });
+      auth.setToken(token);
       onAuthenticated(user);
     } catch (issue) {
       setError(issue.message);

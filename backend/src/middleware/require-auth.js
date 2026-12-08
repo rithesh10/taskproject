@@ -2,7 +2,8 @@ import jwt from 'jsonwebtoken';
 import prisma from '../db/prisma.js';
 
 export async function requireAuth(request, response, next) {
-  const token = request.cookies?.session;
+  const authorization = request.get('authorization') || '';
+  const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : null;
   if (!token) return response.status(401).json({ error: 'Please log in to continue.' });
 
   try {

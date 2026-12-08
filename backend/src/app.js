@@ -22,7 +22,6 @@ app.use(cors({
   origin(origin, callback) {
     callback(null, !origin || allowedFrontendOrigins.includes(origin));
   },
-  credentials: true,
 }));
 app.get('/api/health', (_request, response) => response.json({ ok: true }));
 app.use('/api/auth', authRoutes);

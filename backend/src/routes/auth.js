@@ -5,21 +5,11 @@ import prisma from '../db/prisma.js';
 import { requireAuth } from '../middleware/require-auth.js';
 
 const router = Router();
-const isProduction = process.env.NODE_ENV === 'production' || process.env.RENDER === 'true';
-const cookieOptions = {
-  httpOnly: true,
-  sameSite: isProduction ? 'none' : 'lax',
-  secure: isProduction,
-  path: '/',
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-};
-
-function setSession(response, userId) {
-  const token = jwt.sign({}, process.env.JWT_SECRET || 'development-only-secret', {
+function createToken(userId) {
+  return jwt.sign({}, process.env.JWT_SECRET || 'development-only-secret', {
     subject: String(userId),
     expiresIn: '7d',
   });
-  response.cookie('session', token, cookieOptions);
 }
 
 router.post('/register', async (request, response) => {
@@ -39,8 +29,8 @@ router.post('/register', async (request, response) => {
       data: { email: cleanEmail, name: name?.trim() || null, passwordHash },
       select: { id: true, email: true, name: true },
     });
-    setSession(response, user.id);
-    return response.status(201).json({ user });
+    const token = createToken(user.id);
+    return response.status(201).json({ user, token });
   } catch (error) {
     if (error.code === 'P2002') return response.status(409).json({ error: 'An account with that email already exists.' });
     console.error('Account registration failed:', error);
@@ -58,18 +48,15 @@ router.post('/login', async (request, response) => {
     if (!user?.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) {
       return response.status(401).json({ error: 'Email or password is incorrect.' });
     }
-    setSession(response, user.id);
-    return response.json({ user: { id: user.id, email: user.email, name: user.name } });
+    const token = createToken(user.id);
+    return response.json({ user: { id: user.id, email: user.email, name: user.name }, token });
   } catch (error) {
     console.error('Login failed:', error);
     return response.status(500).json({ error: 'Could not log in right now.' });
   }
 });
 
-router.post('/logout', (_request, response) => {
-  response.clearCookie('session', { ...cookieOptions, maxAge: undefined });
-  return response.json({ ok: true });
-});
+router.post('/logout', (_request, response) => response.json({ ok: true }));
 
 router.get('/me', requireAuth, (request, response) => response.json({ user: request.user }));
 
@@ -81,7 +68,6 @@ router.delete('/account', requireAuth, async (request, response) => {
     return response.status(401).json({ error: 'Password is incorrect.' });
   }
   await prisma.user.delete({ where: { id: request.user.id } });
-  response.clearCookie('session', { ...cookieOptions, maxAge: undefined });
   return response.json({ ok: true });
 });
 
